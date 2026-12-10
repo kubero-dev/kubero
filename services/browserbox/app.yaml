@@ -1,0 +1,63 @@
+apiVersion: application.kubero.dev/v1alpha1
+kind: KuberoApp
+metadata:
+    name: browserbox
+    annotations:
+        kubero.dev/template.architecture: '["amd64", "arm64"]'
+        kubero.dev/template.description: "Self-hosted remote browser isolation with Chromium, audio, docs, and DevTools. Commercial BYOL (requires license key)."
+        kubero.dev/template.icon: "https://avatars.githubusercontent.com/u/56840080?s=256&v=4"
+        kubero.dev/template.installation: >-
+            BrowserBox is commercial software (Bring Your Own License / BYOL). Obtain a license key or 7-day
+            evaluation at https://browserbox.io. Set LICENSE_KEY, review DOSAYGO Terms (https://dosaygo.com/terms.txt)
+            and BrowserBox License (https://github.com/BrowserBox/BrowserBox/blob/main/LICENSE.md), and change
+            BBX_TEST_AGREEMENT to true before deploying (container exits with code 2 while false). Point all four
+            distinct hostnames in BBX_SERVICE_HOSTS to this app over HTTPS on port 8080 with WebSockets enabled.
+            Allocate at least 4 GiB RAM. If LOGIN_TOKEN is left empty, BrowserBox generates one on first boot at
+            /home/bbuser/.config/dosaygo/bbpro/login.link.
+        kubero.dev/template.links: '["https://browserbox.io"]'
+        kubero.dev/template.screenshots: "[]"
+        kubero.dev/template.source: "https://github.com/BrowserBox/BrowserBox"
+        kubero.dev/template.categories: '["utilities", "development"]'
+        kubero.dev/template.title: "BrowserBox (BYOL)"
+        kubero.dev/template.website: "https://browserbox.io/"
+    labels:
+        manager: kubero
+spec:
+    name: browserbox
+    deploymentstrategy: docker
+    envVars:
+        - name: LICENSE_KEY
+          value: ""
+        - name: BBX_TEST_AGREEMENT
+          value: "false"
+        - name: PORT
+          value: "8080"
+        - name: BBX_TLS_MODE
+          value: "external"
+        - name: BBX_SUDOLESS
+          value: "true"
+        - name: BBX_SERVICE_HOSTS
+          value: '{"main":"browser.example.com","audio":"audio.example.com","docs":"docs.example.com","devtools":"devtools.example.com"}'
+        - name: LOGIN_TOKEN
+          value: ""
+    extraVolumes:
+        - accessModes:
+              - ReadWriteOnce
+          emptyDir: false
+          mountPath: /home/bbuser
+          name: browserbox-home
+          size: 10Gi
+    cronjobs: []
+    addons: []
+    web:
+        replicaCount: 1
+    worker:
+        replicaCount: 0
+    image:
+        containerPort: "8080"
+        pullPolicy: IfNotPresent
+        repository: ghcr.io/browserbox/browserbox
+        run:
+            securityContext:
+                readOnlyRootFilesystem: false
+        tag: "21.1.2@sha256:b115f1dee7a9b3339f097deddafa562f801c8fc336df0c467aab0db7bab0f337"
