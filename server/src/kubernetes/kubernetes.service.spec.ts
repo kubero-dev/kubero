@@ -151,6 +151,43 @@ describe('KubernetesService', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('updates submitted app fields without overwriting the rest of the spec', async () => {
+    const api = service['customObjectsApi'];
+    const replace = jest.spyOn(api, 'replaceNamespacedCustomObject');
+    const patch = jest.spyOn(api, 'patchNamespacedCustomObject');
+
+    await service.updateApp(
+      {
+        name: 'app',
+        pipeline: 'p',
+        phase: 'ph',
+        envVars: [],
+      } as any,
+      '1',
+      'ctx',
+    );
+
+    expect(replace).not.toHaveBeenCalled();
+    expect(patch).toHaveBeenCalledWith(
+      'application.kubero.dev',
+      'v1alpha1',
+      'p-ph',
+      'kuberoapps',
+      'app',
+      [
+        { op: 'test', path: '/metadata/resourceVersion', value: '1' },
+        { op: 'add', path: '/spec/name', value: 'app' },
+        { op: 'add', path: '/spec/pipeline', value: 'p' },
+        { op: 'add', path: '/spec/phase', value: 'ph' },
+        { op: 'add', path: '/spec/envVars', value: [] },
+      ],
+      undefined,
+      undefined,
+      undefined,
+      { headers: { 'Content-type': 'application/json-patch+json' } },
+    );
+  });
+
   it('should deleteApp', async () => {
     await expect(
       service.deleteApp('p', 'ph', 'app', 'ctx'),
