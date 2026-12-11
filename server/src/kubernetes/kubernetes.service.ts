@@ -341,22 +341,30 @@ export class KubernetesService {
     this.logger.debug('update app: ' + app.name);
     this.kc.setCurrentContext(context);
 
-    const appl = new KubectlApp(app);
-    appl.metadata.resourceVersion = resourceVersion;
-
     const namespace = app.pipeline + '-' + app.phase;
+    const patch = [
+      { op: 'test', path: '/metadata/resourceVersion', value: resourceVersion },
+      ...Object.entries(app)
+        .filter(([, value]) => value !== undefined)
+        .map(([field, value]) => ({
+          op: 'add',
+          path: '/spec/' + field.replace(/~/g, '~0').replace(/\//g, '~1'),
+          value,
+        })),
+    ];
 
     await this.customObjectsApi
-      .replaceNamespacedCustomObject(
-        //await this.customObjectsApi.patchNamespacedCustomObject(
-        // patch : https://stackoverflow.com/questions/67520468/patch-k8s-custom-resource-with-kubernetes-client-node
-        // https://github.com/kubernetes-client/javascript/blob/master/examples/patch-example.js
+      .patchNamespacedCustomObject(
         'application.kubero.dev',
         'v1alpha1',
         namespace,
         'kuberoapps',
         app.name,
-        appl,
+        patch,
+        undefined,
+        undefined,
+        undefined,
+        { headers: { 'Content-type': 'application/json-patch+json' } },
       )
       .catch((error) => {
         // this.logger.debug(error);
