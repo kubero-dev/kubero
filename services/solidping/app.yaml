@@ -5,8 +5,10 @@ metadata:
     kubero.dev/template.architecture: '["arm64", "amd64"]'
     kubero.dev/template.description: 'Uptime and synthetic monitoring for HTTP, DNS, TCP, TLS, databases, heartbeats and browser checks, with status pages and alerts.'
     kubero.dev/template.icon: https://raw.githubusercontent.com/fclairamb/solidping/main/res/logo_256.png
-    kubero.dev/template.installation: 'First login: admin@solidping.io / solidpass, organization
-      "default". You are asked to set a new password right away. Data is stored in SQLite
+    kubero.dev/template.installation: 'First login: admin@solidping.io, organization "default".
+      The password is generated on first start and printed once in the pod log, on the
+      "First login" line (or set SP_ADMIN_PASSWORD before the first start). You are asked
+      to set a new password right away. Data is stored in SQLite
       under /data. Set SP_BASE_URL to your public URL so links in notifications are right.
       Configuration: https://docs.solidping.io/configuration/'
     kubero.dev/template.links: '["https://docs.solidping.io"]'
