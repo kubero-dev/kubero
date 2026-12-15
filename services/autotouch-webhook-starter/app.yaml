@@ -1,0 +1,45 @@
+apiVersion: application.kubero.dev/v1alpha1
+kind: KuberoApp
+metadata:
+    name: autotouch-webhook-starter
+    annotations:
+        kubero.dev/template.architecture: '["amd64", "arm64"]'
+        kubero.dev/template.description: "Lightweight TypeScript inbound webhook receiver and B2B lead/company sync starter for Autotouch AI."
+        kubero.dev/template.icon: "https://avatars.githubusercontent.com/u/201174573?s=200&v=4"
+        kubero.dev/template.installation: "Leave AUTOTOUCH_API_KEY empty on first deploy to boot in Dry-Run Preview mode with an interactive status UI at / and JSON health check at /api/health. Set a scoped Developer API key from Autotouch AI for live sync, and optionally set WEBHOOK_SIGNING_SECRET for HMAC-SHA256 verification."
+        kubero.dev/template.links: '["https://www.autotouch.ai/docs/api/quickstart"]'
+        kubero.dev/template.screenshots: "[]"
+        kubero.dev/template.source: "https://github.com/Autotouch-AI/autotouch-webhook-starter"
+        kubero.dev/template.categories: '["webhooks", "crm", "sales", "automation", "developer-tools"]'
+        kubero.dev/template.title: "Autotouch Webhook Starter"
+        kubero.dev/template.website: "https://www.autotouch.ai"
+    labels:
+        manager: kubero
+spec:
+    name: autotouch-webhook-starter
+    deploymentstrategy: docker
+    envVars:
+    - name: PORT
+      value: "8080"
+    - name: AUTOTOUCH_API_KEY
+      value: ""
+    - name: AUTOTOUCH_API_BASE_URL
+      value: https://app.autotouch.ai/api
+    - name: WEBHOOK_SIGNING_SECRET
+      value: ""
+    - name: SYNC_COMPANIES
+      value: "true"
+    - name: DRY_RUN
+      value: "false"
+    extraVolumes: []
+    cronjobs: []
+    addons: []
+    web:
+        replicaCount: 1
+    worker:
+        replicaCount: 0
+    image:
+        containerPort: 8080
+        pullPolicy: IfNotPresent
+        repository: ghcr.io/autotouch-ai/autotouch-webhook-starter
+        tag: 0.1.0
