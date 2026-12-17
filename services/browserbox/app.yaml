@@ -10,7 +10,8 @@ metadata:
             BrowserBox is commercial software (Bring Your Own License / BYOL). Obtain a license key or 7-day
             evaluation at https://browserbox.io. Set LICENSE_KEY, review DOSAYGO Terms (https://dosaygo.com/terms.txt)
             and BrowserBox License (https://github.com/BrowserBox/BrowserBox/blob/main/LICENSE.md), and change
-            BBX_TEST_AGREEMENT to true before deploying (container exits with code 2 while false). Point all four
+            BBX_TEST_AGREEMENT to true before deploying (container exits with code 2 while false). Set the main
+            hostname in BBX_SERVICE_HOSTS and set BBX_HOSTNAME to the same name. Point all four
             distinct hostnames in BBX_SERVICE_HOSTS to this app over HTTPS on port 8080 with WebSockets enabled:
             in the app's Networking settings add all four as ingress hosts (this template creates only one
             placeholder host) and give them a TLS certificate.
@@ -40,6 +41,8 @@ spec:
           value: "true"
         - name: BBX_SERVICE_HOSTS
           value: '{"main":"browser.example.com","audio":"audio.example.com","docs":"docs.example.com","devtools":"devtools.example.com"}'
+        - name: BBX_HOSTNAME
+          value: "browser.example.com"
         - name: LOGIN_TOKEN
           value: ""
     extraVolumes:
@@ -64,4 +67,4 @@ spec:
         run:
             securityContext:
                 readOnlyRootFilesystem: false
-        tag: "21.1.4@sha256:b29fd2990dd98d9eb6bb10071953bf01079f518f1a208efa0749f84f9f4c1078"
+        tag: "21.1.6@sha256:6babe0e86d03500a9cb5d8987489c84897c035c4119817502bd2fa0b6b5517c8"
