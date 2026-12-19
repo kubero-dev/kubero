@@ -10,10 +10,25 @@ dotenv.config();
 @Injectable()
 export class GithubStrategy extends PassportStrategy(Strategy) {
   constructor() {
+    const useMock = process.env.NODE_ENV !== 'production';
+    const mockOrigin =
+      process.env.MOCKATOO_URL || 'https://app.mockatoo.globalunderdog.com';
+
     super({
-      clientID: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET,
-      callbackURL: process.env.GITHUB_CLIENT_CALLBACKURL,
+      clientID: useMock ? 'mockatoo' : process.env.GITHUB_CLIENT_ID,
+      clientSecret: useMock
+        ? 'mockatoo-secret'
+        : process.env.GITHUB_CLIENT_SECRET,
+      callbackURL:
+        process.env.GITHUB_CLIENT_CALLBACKURL ||
+        'http://localhost:2000/api/auth/github/callback',
+      authorizationURL: useMock
+        ? `${mockOrigin}/github/login/oauth/authorize`
+        : undefined,
+      tokenURL: useMock
+        ? `${mockOrigin}/github/login/oauth/access_token`
+        : undefined,
+      userProfileURL: useMock ? `${mockOrigin}/github/api/v3/user` : undefined,
       scope: ConfigService.getAuthenticationScope(
         process.env.GITHUB_CLIENT_SCOPE,
       ),
