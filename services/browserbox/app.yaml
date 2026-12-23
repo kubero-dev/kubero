@@ -67,4 +67,4 @@ spec:
         run:
             securityContext:
                 readOnlyRootFilesystem: false
-        tag: "21.1.10@sha256:dea4940c2262fd9700903d8d89407ecd088e765731684e4943333a637f883084"
+        tag: "21.1.11@sha256:a8633c583095c104ba36498c1e17426a00ee7c7f506d345ab1044e0bb7af812e"
